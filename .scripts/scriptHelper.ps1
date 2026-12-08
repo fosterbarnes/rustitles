@@ -192,18 +192,15 @@ function requireVersionTag {
     $contents
 }
 
-# True when buildNotes.txt differs from HEAD or is not tracked yet. git diff --quiet exits 1 for a
-# difference; any other nonzero exit is a git failure, not a changed file.
+# buildNotes.txt is local (gitignored), so it is new when line 1 is set and differs from the last
+# commit subject.
 function testBuildNotesChanged {
-    $tracked = @(& git -C $repoRoot ls-files -- $buildNotes)
-    if ($LASTEXITCODE) { throw "git ls-files failed (exit $LASTEXITCODE)." }
-    if (-not $tracked) { return $true }
-    & git -C $repoRoot diff --quiet HEAD -- $buildNotes
-    switch ($LASTEXITCODE) {
-        0 { return $false }
-        1 { return $true }
-        default { throw "git diff failed (exit $LASTEXITCODE)." }
-    }
+    if (-not (Test-Path -LiteralPath $buildNotes)) { return $false }
+    $subject = "$(@([IO.File]::ReadAllLines($buildNotes))[0])".Trim()
+    if (-not $subject) { return $false }
+    $last = (& git -C $repoRoot log -1 --format=%s | Out-String).Trim()
+    if ($LASTEXITCODE) { throw "git log failed (exit $LASTEXITCODE)." }
+    $subject -ne $last
 }
 
 # Throws unless $Subject is "<Prefix> [<label> > <summary>]", optionally "; <label> > <summary>".

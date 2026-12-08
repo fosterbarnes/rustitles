@@ -1,0 +1,7 @@
+{
+  "buildNotes": "buildNotes.md",
+  "subjectRules": "AGENTS.md \"buildNotes.txt (commit message)\"",
+  "tags": true,
+  "tests": true,
+  "appPaths": "^(crate/|Cargo\\.toml$|Cargo\\.lock$|rustitles\\.res$|\\.res/|\\.installer/|\\.version/)"
+}

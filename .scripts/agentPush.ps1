@@ -13,11 +13,11 @@
 param(
     [Alias('h')][switch]$Help,
     [switch]$Context, [switch]$Tags, [string]$SetTag,
-    [ValidateSet('major', 'minor', 'patch')][string]$Bump, [switch]$NoBump, [switch]$DryRun, [switch]$Quick
+    [ValidateSet('major', 'minor', 'patch')][string]$Bump, [switch]$NoBump, [switch]$DryRun, [switch]$Quick, [string]$ApprovedRange
 )
 $ErrorActionPreference = 'Stop'
 if ($Help) {
-    Write-Host 'agentPush.ps1 [-Context | -Tags | -SetTag <tag> | -Bump major|minor|patch] [-NoBump] [-DryRun] [-Quick]'
+    Write-Host 'agentPush.ps1 [-Context | -Tags | -SetTag <tag> | -Bump major|minor|patch] [-NoBump] [-DryRun] [-Quick] [-ApprovedRange <base..tip>]'
     Write-Host 'No mode flag: validate buildNotes.txt, run prePush.ps1 and push.ps1, then report.'
     return
 }
@@ -49,29 +49,75 @@ if ($Bump) {
     return
 }
 $tagWord = requireVersionTag
-$notesChanged = testBuildNotesChanged
+
+function invokePushGit {
+    git @args
+    if ($LASTEXITCODE) { throw "git $args failed." }
+}
+
+# Review and push the same branch. Pin both ends so approval cannot cover a different set of commits.
+$pushBranch = invokePushGit symbolic-ref --quiet --short HEAD
+$upstream = invokePushGit rev-parse --symbolic-full-name '@{u}'
+if ($upstream -cne "refs/remotes/origin/$pushBranch") { throw "Expected origin/$pushBranch as upstream, found $upstream." }
+$pushBase = invokePushGit rev-parse $upstream
+$pushTip = invokePushGit rev-parse HEAD
+if ((invokePushGit merge-base $pushBase $pushTip) -ne $pushBase) { throw "Branch is behind or diverged from origin/$pushBranch." }
+$pushRange = "$pushBase..$pushTip"
+$unpushed = @(invokePushGit log --reverse --format='%h %s' $pushRange)
+$needsApproval = [bool]($unpushed | Where-Object { $_ -notmatch '^\w+ checkpoint:' })
+$fold = $unpushed.Count -gt 0 -and -not $needsApproval
+$pushOnly = $needsApproval -and -not (invokePushGit status --porcelain)
+if (-not $unpushed -and -not (invokePushGit status --porcelain)) {
+    if ($Context) { Write-Host 'Nothing to commit or push.'; return }
+    throw 'Nothing to commit or push.'
+}
+if (-not $Context -and ($needsApproval -or $ApprovedRange) -and $ApprovedRange -cne $pushRange) {
+    throw 'Missing or stale approval. Run -Context and confirm the listed commits before pushing.'
+}
+
+function showPushPlan {
+    if ($fold) { Write-Host "NOTE: $($unpushed.Count) checkpoint commit(s) will be folded into this push." }
+    if ($needsApproval) {
+        Write-Host 'ACTION: Ask before pushing these existing commits unchanged:'
+        $unpushed
+        Write-Host "After approval, pass -ApprovedRange $pushRange"
+    }
+}
+
+function assertPushHead {
+    if ((invokePushGit symbolic-ref --short HEAD) -cne $pushBranch -or (invokePushGit rev-parse HEAD) -ne $pushTip) {
+        throw 'Branch changed during checks. Run -Context again.'
+    }
+}
+
+$notesChanged = -not $pushOnly -and (testBuildNotesChanged)
 
 $unbumped = getUnbumpedCodeChanges
 $bumpFix = "Code changed but the version is still $current and no bump was chosen. Ask the user, then run " +
     'agentPush.ps1 -Bump patch|minor|major (and update the buildNotes.md heading and Version bullet), ' +
     'or push with agentPush.ps1 -NoBump.'
 
-# Commits since the last push. All `checkpoint:` commits (core "Local commits") are folded back into
-# uncommitted changes before the push; any other commit stops the push for the user to decide.
-$unpushed = @(git log '@{u}..HEAD' --format=%s)
-if ($LASTEXITCODE) { throw 'git log @{u}..HEAD failed: the branch needs an upstream.' }
-$strangers = @($unpushed | Where-Object { $_ -notlike 'checkpoint:*' })
-
 # Folds checkpoint commits (not under -DryRun), runs each script in-process (closeOut is a no-op when
 # not the -File entry; log tail printed only on failure), then reports the pushed commit.
 function invokePushScripts {
     param([Parameter(Mandatory)][string[]]$Scripts)
-    if ($unpushed -and -not $DryRun) {
-        runNativeCommand git @('reset', '--soft', '@{u}') 'git reset --soft @{u} (fold checkpoints)'
-        if (git log '@{u}..HEAD' --format=%s) { throw 'Checkpoint fold left commits ahead of the upstream.' }
+    assertPushHead
+    if ($fold -and -not $DryRun) {
+        invokePushGit reset -q --soft $pushBase
+        $pushTip = $pushBase
         Write-Host "Folded $($unpushed.Count) checkpoint commit(s); their changes are staged."
     }
     foreach ($step in $Scripts) {
+        if ($step -eq 'push') {
+            Set-Location -LiteralPath $repoRoot
+            assertPushHead
+            if ($pushOnly) {
+                if (invokePushGit status --porcelain) { throw 'Checks changed the working tree. Run -Context again.' }
+                if ($DryRun) { Write-Host 'Dry run: push existing commits'; continue }
+                invokePushGit push -q origin "${pushTip}:refs/heads/$pushBranch"
+                continue
+            }
+        }
         $stepArgs = @{}
         if ($DryRun -and $step -eq 'push') { $stepArgs.DryRun = $true }
         $log = [Collections.Generic.List[string]]::new()
@@ -87,9 +133,8 @@ function invokePushScripts {
     }
     if ($DryRun) { return }
     Set-Location -LiteralPath $repoRoot
-    Write-Host "--- pushed $(git rev-parse --short=7 HEAD) to origin/$(git branch --show-current)"
-    git show -s --format=%B HEAD
-    git show --name-status --format= HEAD
+    Write-Host "--- pushed to origin/$pushBranch"
+    invokePushGit log --reverse --format='%h %B' --name-status "$pushBase..HEAD"
 }
 
 # Quick push: no path changed since the upstream may match agentPush.json "appPaths"; an app file
@@ -100,6 +145,12 @@ if ($Quick) {
         Where-Object { $_ -and $_ -match $settings.appPaths -and $_ -notmatch '\.md$' })
     if ($Context) {
         Write-Host "branch: $(git branch --show-current)"
+        if ($blockers) {
+            Write-Host "ACTION: not a quick push (app files changed); use the full push. App files: $($blockers -join ', ')"
+            return
+        }
+        showPushPlan
+        if ($pushOnly) { Write-Host 'steps: push'; return }
         Write-Host 'steps: message, push'
         Write-Host 'line 1: a plain summary, 72 characters or fewer, no version or tag; body optional'
         Write-Host 'message file: buildNotes.txt at the repo root (git-ignored)'
@@ -107,24 +158,24 @@ if ($Quick) {
         git status --short 2>$null
         Write-Host '--- last 10 subjects'
         git log -10 --format=%s
-        if ($unpushed -and -not $strangers) { Write-Host "NOTE: $($unpushed.Count) checkpoint commit(s) will be folded into this push." }
-        if ($strangers) { Write-Host "ACTION: unpushed commits that are not checkpoints; ask the user before pushing: $($strangers -join ' | ')" }
-        if ($blockers) { Write-Host "ACTION: not a quick push (app files changed); use the full push. App files: $($blockers -join ', ')" }
-        if ($notesChanged) { Write-Host 'WARN: buildNotes.txt already holds a new message; overwrite it.' }
+        if (-not $pushOnly -and $notesChanged) { Write-Host 'WARN: buildNotes.txt already holds a new message; overwrite it.' }
         return
     }
-    if ($strangers) { throw "Unpushed commits that are not checkpoints: $($strangers -join ' | '). Ask the user." }
     if ($blockers) { throw "Not a quick push (app files changed); use the full push. App files: $($blockers -join ', ')" }
-    if (-not $notesChanged) { throw 'buildNotes.txt is unchanged since the last commit; write the new message first.' }
-    $subject = @([IO.File]::ReadAllLines($buildNotes))[0].Trim()
-    if ($subject.Length -gt 72) { throw "Line 1 is $($subject.Length) characters; the limit is 72." }
-    if ($subject -match '[^\x20-\x7E]') { throw 'Line 1 must be plain ASCII.' }
+    if (-not $pushOnly) {
+        if (-not $notesChanged) { throw 'buildNotes.txt is unchanged since the last commit; write the new message first.' }
+        $subject = @([IO.File]::ReadAllLines($buildNotes))[0].Trim()
+        if ($subject.Length -gt 72) { throw "Line 1 is $($subject.Length) characters; the limit is 72." }
+        if ($subject -match '[^\x20-\x7E]') { throw 'Line 1 must be plain ASCII.' }
+    }
     invokePushScripts @('push')
     return
 }
 
 if ($Context) {
     Write-Host "branch: $(git branch --show-current)  version: $current $tagWord"
+    showPushPlan
+    if ($pushOnly) { $steps = @('push') }
     Write-Host "steps: $($steps -join ', ')"
     Write-Host "line 1: v$current $tagWord [<label> > <summary>]"
     Write-Host 'message file: buildNotes.txt at the repo root (git-ignored)'
@@ -147,9 +198,8 @@ if ($Context) {
     git log -10 --format=%s
     Write-Host '--- last commit message (style sample)'
     git log -1 --format=%B
-    if ($unpushed -and -not $strangers) { Write-Host "NOTE: $($unpushed.Count) checkpoint commit(s) will be folded into this push." }
-    if ($strangers) { Write-Host "ACTION: unpushed commits that are not checkpoints; ask the user before pushing: $($strangers -join ' | ')" }
-    if ($notesChanged) { Write-Host 'WARN: buildNotes.txt already holds a new message; overwrite it.' }
+    if (-not $pushOnly -and $notesChanged) { Write-Host 'WARN: buildNotes.txt already holds a new message; overwrite it.' }
+    if ($pushOnly -and -not $unbumped) { return }
     if ($current -ne $headVersion) {
         Write-Host "version: bumped since the last commit ($headVersion -> $current)"
         return
@@ -170,17 +220,17 @@ $problems = [Collections.Generic.List[string]]::new()
 function check([scriptblock]$Test) {
     try { & $Test } catch { if (-not $DryRun) { throw }; $problems.Add("$_") }
 }
-check { if ($strangers) { throw "Unpushed commits that are not checkpoints: $($strangers -join ' | '). Ask the user." } }
 check { if ($unbumped -and -not $NoBump) { throw "$bumpFix Changed: $($unbumped -join ', ')" } }
-check { if (-not $notesChanged) { throw 'buildNotes.txt is unchanged since the last commit; write the new message first.' } }
-check {
-    $lines = @([IO.File]::ReadAllLines($buildNotes))
-    assertCommitSubject $lines[0].Trim() "v$current $tagWord"
-    if ($lines.Count -lt 3 -or $lines[1].Trim() -or -not ($lines[2..($lines.Count - 1)] -join '').Trim()) {
-        throw 'buildNotes.txt needs line 1, one blank line, then a non-empty body.'
+if (-not $pushOnly) {
+    check { if (-not $notesChanged) { throw 'buildNotes.txt is unchanged since the last commit; write the new message first.' } }
+    check {
+        $lines = @([IO.File]::ReadAllLines($buildNotes))
+        assertCommitSubject $lines[0].Trim() "v$current $tagWord"
+        if ($lines.Count -lt 3 -or $lines[1].Trim() -or -not ($lines[2..($lines.Count - 1)] -join '').Trim()) {
+            throw 'buildNotes.txt needs line 1, one blank line, then a non-empty body.'
+        }
     }
 }
-
 invokePushScripts @('prePush', 'push')
 
 if ($DryRun) {

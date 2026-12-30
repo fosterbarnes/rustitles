@@ -3,7 +3,7 @@
 # same assets (x86_64 natively, arm64 through Rosetta or qemu binfmt).
 set -euo pipefail
 
-ROOT_FOLDER="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT_FOLDER="$(cd "$(dirname "$0")/../.." && pwd)"
 IMAGE="rustitles-build"
 
 if ! command -v podman >/dev/null 2>&1; then
@@ -12,10 +12,10 @@ if ! command -v podman >/dev/null 2>&1; then
 fi
 
 podman build --platform linux/amd64 --tag "$IMAGE" \
-    --file "$ROOT_FOLDER/.scripts/linuxBuild.Containerfile" "$ROOT_FOLDER/.scripts"
+    --file "$ROOT_FOLDER/scripts/helpers/linuxBuild.Containerfile" "$ROOT_FOLDER/scripts/helpers"
 
 # The registry volume keeps downloaded crates between runs; target/ lives in the mounted repo.
 exec podman run --rm --platform linux/amd64 \
     --volume "$ROOT_FOLDER:/src" \
     --volume rustitles-cargo-registry:/opt/cargo/registry \
-    --workdir /src "$IMAGE" bash .scripts/buildDebian.sh
+    --workdir /src "$IMAGE" bash scripts/helpers/buildDebian.sh

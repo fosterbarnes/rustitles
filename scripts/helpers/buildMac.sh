@@ -1,10 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
-ROOT_FOLDER="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT_FOLDER="$(cd "$(dirname "$0")/../.." && pwd)"
 CRATE_DIR="$ROOT_FOLDER/crate"
-VERSION_FILE="$ROOT_FOLDER/.version/version"
-PUBLISH_DIR="$ROOT_FOLDER/publish"
+VERSION_FILE="$ROOT_FOLDER/VERSION"
+PUBLISH_DIR="$ROOT_FOLDER/publish/build/macos-universal"
 cd "$ROOT_FOLDER"
 
 VERSION=$(sed -n '1p' "$VERSION_FILE" | tr -d '\r' | xargs)
@@ -60,8 +60,7 @@ ZIP_PATH="$PUBLISH_DIR/$ZIP_NAME"
 CONTENTS_DIR="$APP_PATH/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
-rm -rf "$PUBLISH_DIR"/Rustitles\ v*.app "$APP_PATH"
-rm -f "$PUBLISH_DIR"/Rustitles-v*-macOS.zip "$PUBLISH_DIR"/rustitles-macOS.zip "$ZIP_PATH"
+rm -rf "$PUBLISH_DIR"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
 lipo -create -output "$MACOS_DIR/rustitles" \

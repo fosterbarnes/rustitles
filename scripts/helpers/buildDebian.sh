@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_FOLDER="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT_FOLDER="$(cd "$(dirname "$0")/../.." && pwd)"
 CRATE_DIR="$ROOT_FOLDER/crate"
-VERSION_FILE="$ROOT_FOLDER/.version/version"
-PUBLISH_DIR="$ROOT_FOLDER/publish"
+VERSION_FILE="$ROOT_FOLDER/VERSION"
+PUBLISH_DIR="$ROOT_FOLDER/publish/build/linux-x64"
 LINUXDEPLOY_VERSION="1-alpha-20251107-1"
 LINUXDEPLOY_URL="https://github.com/linuxdeploy/linuxdeploy/releases/download/$LINUXDEPLOY_VERSION/linuxdeploy-x86_64.AppImage"
 LINUXDEPLOY_SHA256="c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d"

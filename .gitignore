@@ -1,5 +1,4 @@
 target/
-.installer/Output/
 rustitles_log.txt
 rustitles_settings.json
 rustitles_startup.json
@@ -15,4 +14,11 @@ buildNotes.txt
 .config/
 .DS_Store
 publish/
-.res/yapBot.json
+res/yapBot.json
+
+# The next commit message and release notes, an unfinished release and private build routing
+/commit.md
+/release.md
+/scripts/releaseState.json
+/scripts/releaseState.json.tmp
+/scripts/remoteHelper.ps1

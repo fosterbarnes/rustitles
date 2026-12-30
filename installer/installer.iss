@@ -1,14 +1,15 @@
-#ifndef AppVersion
-#define AppVersion "0.0.0"
-#endif
+; pack.ps1 passes the ID, version, architecture and file name.
+#undef AppName
 #define AppName "Rustitles"
-#define AppDisplayName "Rustitles (x64)"
-#define AppPublisher "fosterbarnes"
-#define AppURL "https://github.com/fosterbarnes/rustitles"
+#if Arch == "arm64"
+  #define AppDisplayName "Rustitles (ARM64)"
+#else
+  #define AppDisplayName "Rustitles (x64)"
+#endif
 #define ExeName "rustitles.exe"
 
 [Setup]
-AppId={{E4B7C8A1-2D3F-4A90-8B1C-71F0A2D9E401}
+AppId={{#AppId}
 AppName={#AppName}
 UninstallDisplayName={#AppDisplayName}
 AppVersion={#AppVersion}
@@ -19,17 +20,22 @@ AppSupportURL={#AppURL}
 AppUpdatesURL={#AppURL}
 DefaultDirName={localappdata}\{#AppName}
 UninstallDisplayIcon={app}\{#ExeName}
+#if Arch == "arm64"
+ArchitecturesAllowed=arm64
+ArchitecturesInstallIn64BitMode=arm64
+#else
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+#endif
 DisableProgramGroupPage=yes
 LicenseFile=..\LICENSE
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=commandline
-OutputDir=Output
-OutputBaseFilename=rustitles-x64-installer
+OutputDir=..\publish
+OutputBaseFilename={#OutputName}
 SetupIconFile=..\crate\resources\rustitles_icon.ico
-WizardImageFile=..\.res\ico\installer-wizard-large.png
-WizardSmallImageFile=..\.res\ico\installer-wizard-small.png
+WizardImageFile=..\res\icon\installer-wizard-large.png
+WizardSmallImageFile=..\res\icon\installer-wizard-small.png
 SolidCompression=yes
 WizardStyle=classic dark
 CloseApplications=yes
@@ -49,7 +55,7 @@ Name: "desktopicon"; Description: "Create Desktop shortcut"; GroupDescription: "
 Name: "startmenuicon"; Description: "{cm:CreateStartMenuIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "..\publish\build\x64\*"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\publish\build\windows-{#Arch}\*"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#ExeName}"; Tasks: startmenuicon

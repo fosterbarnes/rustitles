@@ -88,7 +88,7 @@ sudo apt install ./rustitles.deb
 
 ## Screenshot
 
-<img src=".res/scr/1.png" width="800">
+<img src="res/scr/1.png" width="800">
 
 
 ## How do I use it?

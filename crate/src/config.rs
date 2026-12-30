@@ -7,7 +7,7 @@ use once_cell::sync::Lazy;
 use std::collections::HashSet;
 use std::time::Duration;
 
-/// The current application version (keep in sync with .version/version, crate/src/version.txt, crate/Cargo.toml)
+/// The current application version (keep in sync with VERSION, crate/src/version.txt, crate/Cargo.toml)
 pub const APP_VERSION: &str = "2.4.4";
 
 /// Supported video file extensions for subtitle scanning

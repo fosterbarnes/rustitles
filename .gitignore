@@ -16,9 +16,9 @@ buildNotes.txt
 publish/
 res/yapBot.json
 
-# The next commit message and release notes, an unfinished release and private build routing
+# The next commit message and release notes. Kept on this PC only
 /commit.md
 /release.md
-/scripts/releaseState.json
-/scripts/releaseState.json.tmp
-/scripts/remoteHelper.ps1
+
+# The computers that build for Mac and Linux
+/scripts/core/machines.ps1

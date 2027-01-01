@@ -1,4 +1,4 @@
-# <img src="./crate/resources/rustitles_icon.png" align="left" width="42" style="padding-right:15px"> rustitles
+# <img src="./res/icon/icon256.png" align="left" width="42" style="padding-right:15px"> rustitles
 
 Scans a given folder and automatically downloads subtitles in the selected language(s). Scans recursively in the given folder for all video files, if missing subtitles are found, they'll be downloaded. This is built with media servers in mind, so if you have a large library of movies/tv-shows, just select the root folder used for your media server and wait for it to complete. This is a portable cross-platform application.
 
@@ -77,14 +77,14 @@ Scans a given folder and automatically downloads subtitles in the selected langu
   </tbody>
 </table>
 
+<!-- End Quick Reference -->
+
 Or install the `.deb` directly from the terminal:
 
 ```bash
 wget https://github.com/fosterbarnes/rustitles/releases/latest/download/rustitles.deb
 sudo apt install ./rustitles.deb
 ```
-
-<!-- End Quick Reference -->
 
 ## Screenshot
 

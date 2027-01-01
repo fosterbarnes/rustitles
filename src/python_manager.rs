@@ -922,7 +922,7 @@ impl PythonManager {
         on_output: &mut dyn FnMut(&str, &[u8], std::time::Duration),
         preferred_python: Option<&str>,
     ) -> io::Result<std::process::Output> {
-        const DRIVER: &str = include_str!("../resources/subliminal_top_n.py");
+        const DRIVER: &str = include_str!("../res/subliminal_top_n.py");
         let mut interpreters: Vec<String> =
             Self::subliminal_entry_interpreter().into_iter().collect();
         interpreters.extend(

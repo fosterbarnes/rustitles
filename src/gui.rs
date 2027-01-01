@@ -313,8 +313,8 @@ impl SubtitleDownloader {
 
     /// Render installation wait screen - icon wipes left->right, then text fades in
     pub fn render_installation_wait(&self, ui: &mut egui::Ui, fade_out: bool) {
-        const ICON_BYTES: &[u8] = include_bytes!("../../res/gui/loadingIcon.svg");
-        const TEXT_BYTES: &[u8] = include_bytes!("../../res/gui/loadingText.svg");
+        const ICON_BYTES: &[u8] = include_bytes!("../res/gui/loadingIcon.svg");
+        const TEXT_BYTES: &[u8] = include_bytes!("../res/gui/loadingText.svg");
         let time = self.splash_started.elapsed().as_secs_f32();
         let icon_duration = 1.38_f32;
         let text_delay = 1.38_f32;

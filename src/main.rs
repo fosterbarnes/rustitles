@@ -3,6 +3,8 @@
 //! A desktop application for automatically downloading subtitles for video files.
 //! Built with Rust and egui for Windows, Linux, and macOS
 
+#![windows_subsystem = "windows"]
+
 // Import all modules
 mod app;
 mod config;
@@ -55,9 +57,7 @@ fn initialize_app() -> Result<(), Box<dyn std::error::Error>> {
 fn load_app_icon() -> Option<egui::IconData> {
     #[cfg(windows)]
     {
-        if let Ok(image) =
-            image::load_from_memory(include_bytes!("../resources/rustitles_icon.ico"))
-        {
+        if let Ok(image) = image::load_from_memory(include_bytes!("../res/icon/icon.ico")) {
             let rgba = image.to_rgba8();
             let size = [rgba.width(), rgba.height()];
             Some(egui::IconData {
@@ -73,10 +73,8 @@ fn load_app_icon() -> Option<egui::IconData> {
 
     #[cfg(target_os = "macos")]
     {
-        // Use rustitles_mac_icon.png on macOS so Dock icon matches the .app bundle icon
-        if let Ok(image) =
-            image::load_from_memory(include_bytes!("../resources/rustitles_mac_icon.png"))
-        {
+        // Use res/mac/icon.png on macOS so Dock icon matches the .app bundle icon
+        if let Ok(image) = image::load_from_memory(include_bytes!("../res/mac/icon.png")) {
             let rgba = image.to_rgba8();
             let size = [rgba.width(), rgba.height()];
             Some(egui::IconData {
@@ -84,9 +82,7 @@ fn load_app_icon() -> Option<egui::IconData> {
                 width: size[0],
                 height: size[1],
             })
-        } else if let Ok(image) =
-            image::load_from_memory(include_bytes!("../resources/rustitles_icon.png"))
-        {
+        } else if let Ok(image) = image::load_from_memory(include_bytes!("../res/icon/icon.png")) {
             let rgba = image.to_rgba8();
             let size = [rgba.width(), rgba.height()];
             Some(egui::IconData {
@@ -94,9 +90,7 @@ fn load_app_icon() -> Option<egui::IconData> {
                 width: size[0],
                 height: size[1],
             })
-        } else if let Ok(image) =
-            image::load_from_memory(include_bytes!("../resources/rustitles_icon.ico"))
-        {
+        } else if let Ok(image) = image::load_from_memory(include_bytes!("../res/icon/icon.ico")) {
             let rgba = image.to_rgba8();
             let size = [rgba.width(), rgba.height()];
             Some(egui::IconData {
@@ -113,10 +107,8 @@ fn load_app_icon() -> Option<egui::IconData> {
     #[cfg(all(not(windows), not(target_os = "macos")))]
     {
         // Linux: try PNG first, then fallback to ICO. Use the 256 px icon: X11 rejects the
-        // 5120 px rustitles_icon.png as a window icon, so the window never opens.
-        if let Ok(image) =
-            image::load_from_memory(include_bytes!("../resources/rustitles_icon_256.png"))
-        {
+        // 5120 px icon.png as a window icon, so the window never opens.
+        if let Ok(image) = image::load_from_memory(include_bytes!("../res/icon/icon256.png")) {
             let rgba = image.to_rgba8();
             let size = [rgba.width(), rgba.height()];
             Some(egui::IconData {
@@ -124,9 +116,7 @@ fn load_app_icon() -> Option<egui::IconData> {
                 width: size[0],
                 height: size[1],
             })
-        } else if let Ok(image) =
-            image::load_from_memory(include_bytes!("../resources/rustitles_icon.ico"))
-        {
+        } else if let Ok(image) = image::load_from_memory(include_bytes!("../res/icon/icon.ico")) {
             let rgba = image.to_rgba8();
             let size = [rgba.width(), rgba.height()];
             Some(egui::IconData {
@@ -259,7 +249,7 @@ fn configure_fonts(ctx: &egui::Context) {
     fonts.font_data.insert(
         "Inter".to_owned(),
         std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
-            "../resources/fonts/Inter-Regular.ttf"
+            "../res/fonts/Inter-Regular.ttf"
         ))),
     );
     if let Some(proportional) = fonts.families.get_mut(&egui::FontFamily::Proportional) {

@@ -43,6 +43,19 @@ fn flush_log_buffer(
     Ok(())
 }
 
+/// Wait for a message, or until the messages in `buffer` are due to be written.
+fn next_message(
+    rx: &mpsc::Receiver<LogMessage>,
+    buffer: &VecDeque<String>,
+    last_flush: Instant,
+) -> Result<LogMessage, mpsc::RecvTimeoutError> {
+    if buffer.is_empty() {
+        // Nothing to write, so there is no deadline. A timeout here would keep a CPU core busy.
+        return Ok(rx.recv()?);
+    }
+    rx.recv_timeout(LOG_FLUSH_INTERVAL.saturating_sub(last_flush.elapsed()))
+}
+
 fn report_logger_failure(reported: &AtomicBool, error: impl std::fmt::Display) {
     if !reported.swap(true, Ordering::Relaxed) {
         eprintln!("Rustitles logger error: {}", error);
@@ -113,12 +126,7 @@ impl AsyncLogger {
             let failure_reported = thread_failure_reported;
 
             loop {
-                let wait = if buffer.len() >= 10 {
-                    Duration::ZERO
-                } else {
-                    LOG_FLUSH_INTERVAL.saturating_sub(last_flush.elapsed())
-                };
-                match rx.recv_timeout(wait) {
+                match next_message(&rx, &buffer, last_flush) {
                     Ok(msg) => {
                         if append_log_message(&mut buffer, msg) {
                             if let Err(error) =
@@ -268,4 +276,35 @@ macro_rules! debug {
             $crate::logging::log_message("DEBUG", &format!($($arg)*));
         }
     };
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn idle_logger_waits_for_the_next_message() {
+        let (tx, rx) = mpsc::channel();
+        let last_flush = Instant::now() - LOG_FLUSH_INTERVAL;
+        let sender = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(50));
+            tx.send(LogMessage::Info("next".to_string())).unwrap();
+        });
+
+        let message = next_message(&rx, &VecDeque::new(), last_flush);
+
+        assert!(matches!(message, Ok(LogMessage::Info(text)) if text == "next"));
+        sender.join().unwrap();
+    }
+
+    #[test]
+    fn waiting_messages_are_written_when_due() {
+        let (_tx, rx) = mpsc::channel();
+        let last_flush = Instant::now() - LOG_FLUSH_INTERVAL;
+        let buffer = VecDeque::from(["waiting".to_string()]);
+
+        let message = next_message(&rx, &buffer, last_flush);
+
+        assert!(matches!(message, Err(mpsc::RecvTimeoutError::Timeout)));
+    }
 }

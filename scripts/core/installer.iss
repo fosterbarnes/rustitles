@@ -64,3 +64,28 @@ procedure InitializeWizard;
 begin
   WizardForm.LicenseAcceptedRadio.Checked := True;
 end;
+
+// Windows can't delete a program while it runs. Uninstalling would leave it behind with no way to remove it.
+function IsAppRunning: Boolean;
+var
+  Exe: TFileStream;
+begin
+  Result := False;
+  if not FileExists(ExpandConstant('{app}\{#AppExeName}')) then
+    Exit;
+  try
+    Exe := TFileStream.Create(ExpandConstant('{app}\{#AppExeName}'), fmOpenReadWrite);
+    Exe.Free;
+  except
+    Result := True;
+  end;
+end;
+
+<event('InitializeUninstall')>
+function WaitForAppToClose: Boolean;
+begin
+  Result := True;
+  while Result and IsAppRunning do
+    Result := SuppressibleMsgBox('{#AppName} is still running. Close it, then click OK.' + #13#10#13#10 +
+      'If you don''t see its window, look for its icon next to the clock.', mbError, MB_OKCANCEL, IDCANCEL) = IDOK;
+end;

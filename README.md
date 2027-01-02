@@ -7,76 +7,23 @@ Scans a given folder and automatically downloads subtitles in the selected langu
 ## Downloads
 
 <!-- Quick Reference -->
-
-### Windows
-
 <table border="0">
-  <tbody>
-    <tr>
-      <td align="center" valign="top">
-        <a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.4/rustitles_win_x64_installer.exe">
-          <img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/x64Installer.svg" width="180" height="auto" alt="x64 installer"/>
-        </a>
-      </td>
-      <td align="center" valign="top">
-        <a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.4/rustitles_win_x64_portable.exe">
-          <img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/x64Portable.svg" width="180" height="auto" alt="x64 portable"/>
-        </a>
-      </td>
-    </tr>
-    <tr>
-      <td align="center" valign="top">
-        <a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.4/rustitles_win_ARM64_installer.exe">
-          <img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/arm64.svg" width="180" height="auto" alt="ARM64 installer"/>
-        </a>
-      </td>
-      <td align="center" valign="top">
-        <a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.4/rustitles_win_ARM64_portable.exe">
-          <img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/arm64Portable.svg" width="180" height="auto" alt="ARM64 portable"/>
-        </a>
-      </td>
-    </tr>
-  </tbody>
+<tbody>
+<tr><th>Windows x64</th><th>Windows arm64</th><th>macOS</th><th>Linux</th></tr>
+<tr>
+<td valign="top"><a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.5/rustitles_win_x64_installer.exe"><img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/winX64InstallerExe.svg" width="180" height="auto" alt="rustitles_win_x64_installer.exe"/></a></td>
+<td valign="top"><a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.5/rustitles_win_ARM64_installer.exe"><img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/winArm64InstallerExe.svg" width="180" height="auto" alt="rustitles_win_ARM64_installer.exe"/></a></td>
+<td valign="top"><a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.5/rustitles_app_macOS.zip"><img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/macAppArm.svg" width="180" height="auto" alt="rustitles_app_macOS.zip"/></a></td>
+<td valign="top"><a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.5/rustitles.deb"><img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/deb.svg" width="180" height="auto" alt="rustitles.deb"/></a></td>
+</tr>
+<tr>
+<td valign="top"><a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.5/rustitles_win_x64_portable.exe"><img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/winX64PortableExe.svg" width="180" height="auto" alt="rustitles_win_x64_portable.exe"/></a></td>
+<td valign="top"><a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.5/rustitles_win_ARM64_portable.exe"><img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/winArm64PortableExe.svg" width="180" height="auto" alt="rustitles_win_ARM64_portable.exe"/></a></td>
+<td valign="top"><a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.5/rustitles_app_macOS.zip"><img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/macAppIntel.svg" width="180" height="auto" alt="rustitles_app_macOS.zip"/></a></td>
+<td valign="top"><a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.5/rustitles.AppImage"><img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/appImage.svg" width="180" height="auto" alt="rustitles.AppImage"/></a></td>
+</tr>
+</tbody>
 </table>
-
-### macOS
-
-<table border="0">
-  <tbody>
-    <tr>
-      <td align="center" valign="top">
-        <a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.4/rustitles_app_macOS.zip">
-          <img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/appleArm.svg" width="180" height="auto" alt="Universal macOS app"/>
-        </a>
-      </td>
-      <td align="center" valign="top">
-        <a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.4/rustitles_app_macOS.zip">
-          <img src="https://raw.githubusercontent.com/fosterbarnes/res/main/btn/appleIntel.svg" width="180" height="auto" alt="Universal macOS app"/>
-        </a>
-      </td>
-    </tr>
-  </tbody>
-</table>
-
-### Linux
-
-<table border="0">
-  <tbody>
-    <tr>
-      <td align="center" valign="top">
-        <a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.4/rustitles.deb">
-          <img src="https://raw.githubusercontent.com/fosterbarnes/res/refs/heads/main/btn/deb.svg" width="180" height="auto" alt="Linux DEB package"/>
-        </a>
-      </td>
-      <td align="center" valign="top">
-        <a href="https://github.com/fosterbarnes/rustitles/releases/download/v2.4.4/rustitles.AppImage">
-          <img src="https://raw.githubusercontent.com/fosterbarnes/res/refs/heads/main/btn/appImage.svg" width="180" height="auto" alt="Linux AppImage"/>
-        </a>
-      </td>
-    </tr>
-  </tbody>
-</table>
-
 <!-- End Quick Reference -->
 
 Or install the `.deb` directly from the terminal:
